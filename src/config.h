@@ -80,6 +80,21 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #define LED_TYPE    WS2812B
 #define COLOR_ORDER GRB
 
+//LilyGO T-CAN485 (ESP32, SN65HVD231, one WS2812B). Pins from LilyGO's pin_config.h and schematic
+#define TCAN485_NAME        "TCAN485"
+#define TCAN485_CAN_TX      GPIO_NUM_27
+#define TCAN485_CAN_RX      GPIO_NUM_26
+#define TCAN485_CAN_SE      23  //Rs pin of the transceiver: LOW = high speed mode, HIGH = standby (cannot send)
+#define TCAN485_5V_EN       16  //HIGH switches on the ME2107 5V boost converter
+#define TCAN485_RS485_EN    19  //LOW shuts the RS485 transceiver down, it isn't used by this firmware
+#define TCAN485_LED_PIN     4
+#define TCAN485_NUM_LEDS    1
+#define TCAN485_BRIGHTNESS  20  //the LED sits right next to the user, 190 is blinding
+
+//Board type used until SYSTYPE is set on the console. 4 = LilyGO T-CAN485
+//Comment this out to get back the automatic choice of the original firmware (by ESP32 chip revision)
+#define DEFAULT_SYSTYPE     4
+
 #define SW_EN     2
 #define SW_MODE0  26
 #define SW_MODE1  27
@@ -108,7 +123,7 @@ struct EEPROMSettings {
     boolean useBinarySerialComm; //use a binary protocol on the serial link or human readable format?
 
     uint8_t logLevel; //Level of logging to output on serial line
-    uint8_t systemType; //0 = A0RET, 1 = EVTV ESP32 Board, 2 = Macchine 5-CAN board
+    uint8_t systemType; //0 = A0RET, 1 = EVTV ESP32 Board, 2 = Macchine 5-CAN board, 3 = EVTV ESP32-S3, 4 = LilyGO T-CAN485
     
     boolean enableBT; //are we enabling bluetooth too?
     char btName[32];

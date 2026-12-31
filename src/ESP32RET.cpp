@@ -97,6 +97,8 @@ void loadSettings()
     uint8_t defaultVal = (espChipRevision > 2) ? 0 : 1; //0 = A0, 1 = EVTV ESP32
 #ifdef CONFIG_IDF_TARGET_ESP32S3
     defaultVal = 3;
+#elif defined(DEFAULT_SYSTYPE)
+    defaultVal = DEFAULT_SYSTYPE;
 #endif
     settings.systemType = nvPrefs.getUChar("systype", defaultVal);
 
@@ -237,6 +239,44 @@ void loadSettings()
         strcpy(deviceName, EVTV_NAME);
         strcpy(otaHost, "media3.evtv.me");
         strcpy(otaFilename, "/esp32s3ret.bin");
+    }
+
+    dif (settings.systemType == 4)
+    {
+        Logger::console("Running on LilyGO T-CAN485");
+        //power and mode pins first, so that the transceiver is ready before the CAN controller starts
+        pinMode(TCAN485_5V_EN, OUTPUT);
+        digitalWrite(TCAN485_5V_EN, HIGH);
+        pinMode(TCAN485_CAN_SE, OUTPUT);
+        digitalWrite(TCAN485_CAN_SE, LOW);
+        pinMode(TCAN485_RS485_EN, OUTPUT);
+        digitalWrite(TCAN485_RS485_EN, LOW);
+        delay(20);
+
+        canBuses[0] = &CAN0;
+        CAN0.setCANPins(TCAN485_CAN_RX, TCAN485_CAN_TX); //rx, tx
+        SysSettings.LED_CANTX = 255;
+        SysSettings.LED_CANRX = 255;
+        SysSettings.LED_LOGGING = 255;
+        SysSettings.LED_CONNECTION_STATUS = 0;
+        SysSettings.fancyLED = true;
+        SysSettings.logToggle = false;
+        SysSettings.txToggle = true;
+        SysSettings.rxToggle = true;
+        SysSettings.lawicelAutoPoll = false;
+        SysSettings.lawicelMode = false;
+        SysSettings.lawicellExtendedMode = false;
+        SysSettings.lawicelTimestamping = false;
+        SysSettings.numBuses = 1;
+        SysSettings.isWifiActive = false;
+        SysSettings.isWifiConnected = false;
+        strcpy(deviceName, TCAN485_NAME);
+        otaHost[0] = 0; //no online update server for this board: the images there are for other pins
+        otaFilename[0] = 0;
+        FastLED.addLeds<LED_TYPE, TCAN485_LED_PIN, COLOR_ORDER>(leds, TCAN485_NUM_LEDS).setCorrection( TypicalLEDStrip );
+        FastLED.setBrightness( TCAN485_BRIGHTNESS );
+        leds[0] = CRGB::Red;
+        FastLED.show();
     }
 
     if (nvPrefs.getString("SSID", settings.SSID, 32) == 0)

@@ -140,7 +140,8 @@ void toggleRXLED()
         counter = 0;
         SysSettings.rxToggle = !SysSettings.rxToggle;
         if (!SysSettings.fancyLED) setLED(SysSettings.LED_CANRX, SysSettings.rxToggle);
-        else
+        else if (SysSettings.LED_CANRX < A5_NUM_LEDS) //255 = no such LED
+
         {
           leds[SysSettings.LED_CANRX] = SysSettings.rxToggle?CRGB::Blue:CRGB::Black;
         };
@@ -155,7 +156,7 @@ void toggleTXLED()
         counter = 0;
         SysSettings.txToggle = !SysSettings.txToggle;
         if (!SysSettings.fancyLED) setLED(SysSettings.LED_CANTX, SysSettings.txToggle);
-        else
+        else if (SysSettings.LED_CANRX < A5_NUM_LEDS) //255 = no such LED
         {
           leds[SysSettings.LED_CANRX] = SysSettings.rxToggle?CRGB::Green:CRGB::Black;
         };
