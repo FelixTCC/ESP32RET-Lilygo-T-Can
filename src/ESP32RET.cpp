@@ -241,7 +241,7 @@ void loadSettings()
         strcpy(otaFilename, "/esp32s3ret.bin");
     }
 
-    dif (settings.systemType == 4)
+    if (settings.systemType == 4)
     {
         Logger::console("Running on LilyGO T-CAN485");
         //power and mode pins first, so that the transceiver is ready before the CAN controller starts
@@ -271,7 +271,7 @@ void loadSettings()
         SysSettings.isWifiActive = false;
         SysSettings.isWifiConnected = false;
         strcpy(deviceName, TCAN485_NAME);
-        otaHost[0] = 0; //no online update server for this board: the images there are for other pins
+        otaHost[0] = 0; //no online update server for this board
         otaFilename[0] = 0;
         FastLED.addLeds<LED_TYPE, TCAN485_LED_PIN, COLOR_ORDER>(leds, TCAN485_NUM_LEDS).setCorrection( TypicalLEDStrip );
         FastLED.setBrightness( TCAN485_BRIGHTNESS );

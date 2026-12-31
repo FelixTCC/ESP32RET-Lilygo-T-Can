@@ -29,3 +29,5 @@
 *.app
 
 lib/
+.pio/
+.vscode/
